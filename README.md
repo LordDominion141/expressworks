@@ -1,264 +1,540 @@
-expressworks
-============
+# ExpressWorks
 
-Learn Express.js from the author of one of the best books on Express.js—[Pro Express.js](http://proexpressjs.com)—workshop to teach you basics of Express.js.
+### A clear starting point for dependable Node.js APIs.
 
+ExpressWorks is a small, approachable foundation for building HTTP services with
+Express. It keeps the request path easy to follow: validate at the edge, run
+focused middleware, call a service, and return a predictable response.
 
-![Hello World Express.js app](https://raw.github.com/azat-co/expressworks/master/images/screen.png)
+Use this guide to get a local service running, understand the example API, and
+adapt the conventions to your project.
 
-This workshop is based on [workshopper](https://github.com/rvagg/workshopper) and inspired by [stream-adventure](https://github.com/substack/stream-adventure) by [@substack](https://twitter.com/substack) and [@maxogden](https://twitter.com/maxogden).
+{% callout type="info" title="What this guide describes" %}
+ExpressWorks is a starter-project example. The routes and snippets below show a
+recommended structure; connect them to your own database, authentication
+provider, and deployment environment before using them in production.
+{% /callout %}
 
-ExpressWorks will provide you with tasks and hints. You write the solutions to these problems. Then, after you wrote a solution as an Express.js app, ExpressWorks will verify your solution to the problem.
+---
 
-[![](https://raw.github.com/azat-co/expressworks/master/images/youtube.png)](https://www.youtube.com/watch?v=C2IqQOLCCoU&list=PLguYmmjtxbWGwQRxXqMTQCj6FNb55aFVo)
+## At a glance
 
-**Video screencasts** which walk you through setup and problems (spoiler alert): [YouTube ExpressWorks](https://www.youtube.com/watch?v=C2IqQOLCCoU&list=PLguYmmjtxbWGwQRxXqMTQCj6FNb55aFVo). 📺💻😁
+| Area | Convention |
+| --- | --- |
+| Runtime | Node.js 20 or newer |
+| HTTP layer | Express |
+| Module style | ECMAScript modules |
+| Validation | Validate incoming data before calling application services |
+| Errors | One error-handling middleware at the end of the stack |
+| Tests | Exercise routes through HTTP requests, not only helper functions |
 
+## Why ExpressWorks?
 
+An API can be small and still be easy to change. ExpressWorks favors a few
+habits that make the next feature less surprising:
 
+- **Keep HTTP concerns at the edge.** Routes translate requests into service
+  calls; services own application decisions.
+- **Make responses predictable.** Successful responses and errors use a
+  consistent JSON shape.
+- **Fail clearly.** Invalid input, missing records, and unexpected failures
+  should not look alike.
+- **Keep configuration outside source code.** Secrets and environment-specific
+  values come from the runtime environment.
+- **Test the behavior users depend on.** Check status codes, response bodies,
+  and important side effects.
 
-This workshop is brought to you by  [Azat Mardan](http://azat.co), the author of Practical Node.js ([free on GitHub](https://github.com/azat-co/practicalnode))
+{% callout type="tip" title="Start small" %}
+You do not need a large framework around ExpressWorks. Begin with a health
+route, one feature route, and a test. Add layers only when they make a real
+boundary clearer.
+{% /callout %}
 
-## Cheatsheet
+## Quick start
 
-You might want to download the free Express.js cheatsheet in [PDF](https://github.com/azat-co/cheatsheets/tree/master/pdfs/express4-cheatsheet-webapplog.pdf).
+### Requirements
 
+- Node.js 20+
+- npm 10+ (or a compatible package manager)
+- Git
 
-## Languages
+{% steps %}
 
-* English
-* Spanish
-* French
-* Simplified Chinese
-* Traditional Chinese
-* Korean
-* Japanese
+1. **Clone the project.** Replace the example URL with your repository URL.
 
-## Contributors
+   ```bash
+   git clone https://github.com/your-account/expressworks.git
+   cd expressworks
+   ```
 
-```
-117  Azat Mardan
-55  Azat Mardanov
-19  Christophe Porteneuve
-10  Tyler Moeller
-10  azat-co
- 9  RamiroPinol
- 8  Elias Meire
- 8  Justin Porter
- 6  billy3321
- 4  Kohei TAKATA
- 4  Shim Won
- 3  Charlotte Spencer
- 3  Harry Moreno
- 3  Kaelig Deloumeau-Prigent
- 2  Austin Corso
- 2  Julian Mazzitelli
- 2  Kevin Jayanthan
- 2  Robbie Holmes
- 2  Thomas Burette
- 2  Victor Hugo
- 2  intrueder
- 1  Alessandro Lensi
- 1  Alfredo Miranda
- 1  Apricity
- 1  Ayman Mahfouz
- 1  Chuanfeng
- 1  Daniel Geier
- 1  Dylan Smith
- 1  Eddie Hsieh
- 1  Finn
- 1  Gabe Fernando
- 1  Giuseppe
- 1  Hanbyul Jin
- 1  Jessie Shi
- 1  Johan Binard
- 1  Jonny Arnold
- 1  Kevin Kuhl
- 1  Louis Pilfold
- 1  Luis Del Águila
- 1  Naitian Zhou
- 1  Rich Trott
- 1  Richard Kho
- 1  Ryan Kois
- 1  Timothy Gu
- 1  Trevor Whitney
- 1  Wojciech Gawronski
- 1  brownman
- 1  raj
- 1  swisherb
- 1  tdtsh
-```
+2. **Install dependencies.**
 
-Make a PR to see your name here. ;-)
+   ```bash
+   npm install
+   ```
 
-PS: via `$ git shortlog -n -s`. Please add yourself to the list when making a pull request.
+3. **Create your local configuration.** Copy the example environment file if
+   the repository provides one, then set the values your service requires.
 
-## Installation (Recommended)
+   ```bash
+   cp .env.example .env
+   ```
 
-Recommended global installation:
+4. **Start the development server.**
 
-```bash
-$ npm install -g expressworks
-$ expressworks
-```
+   ```bash
+   npm run dev
+   ```
 
-If you see errors, try:
+5. **Check that the service is responding.**
 
-```bash
-$ sudo npm install -g expressworks
-$ expressworks
-```
+   ```bash
+   curl http://localhost:3000/health
+   ```
 
-## Local Installation (Advanced)
+{% /steps %}
 
-Run & install locally:
+{% callout type="warning" title="Keep secrets out of Git" %}
+Do not commit `.env`, access tokens, private keys, or production credentials.
+Commit an `.env.example` containing variable names and safe sample values only.
+{% /callout %}
+
+## Install with your package manager
+
+The examples use npm, but the same project can be installed with another Node
+package manager.
+
+{% tabs %}
+
+### npm
 
 ```bash
-$ mkdir node_modules
-$ npm install expressworks
-$ cd node_modules/expressworks
-$ node expressworks
+npm install
+npm run dev
 ```
 
-Optional step that gives you the global command (`expressworks`) in the Terminal/command prompt:
-
-```
-$ npm link
-$ expressworks
-```
-
-# Usage
-
-```
-$ expressworks
-```
-
-*Note*: ExpressWorks depends on a local copy of Express being available in your project folder.  To do the exercises, make sure to install the Express.js with
-
-```
-$ npm init
-$ npm install express@4.11.2
-```
-
-See Offline Setup for more required dependencies.
-
-ExpressWorks understands these commands:
-
-```
-Usage
-
-  expressworks
-    Show a menu to interactively select a workshop.
-  expressworks list
-    Show a newline-separated list of all the workshops.
-  expressworks select NAME
-    Select a workshop.
-  expressworks current
-    Show the currently selected workshop.
-  expressworks run program.js
-    Run your program against the selected input.
-  expressworks verify program.js
-    Verify your program against the expected output.
-```
-
-# Offline Setup
-
-If you would like to setup all node packages beforehand, you can complete this workshop offline. Here are all the modules to install with exact versions that this workshop supports:
+### pnpm
 
 ```bash
-$ npm install express@4.11.2
-$ npm install pug@2.0.0-beta6
-$ npm install body-parser@1.12.0
-$ npm install stylus@0.50.0
+pnpm install
+pnpm dev
 ```
 
-Note: You need to have `node_modules` or `packagen.json` in your project folder before installing dependencies. Run `$ mkdir node_modules` or `$ npm init` to create one of them.
+### yarn
 
-
-# Reset
-
-If you want to reset the list of completed tasks, clean the `~/.config/expressworks/completed.json` file.
-
-![Hello World Express.js app](https://raw.github.com/azat-co/expressworks/master/images/finished.png)
-
-# More Information
-
-Check out [Practical Node.js ([free on GitHub](https://github.com/azat-co/practicalnode)) and free Express.js cheatsheet in [PDF](https://github.com/azat-co/cheatsheets/tree/master/pdfs/express4-cheatsheet-webapplog.pdf).
-
-
-# Steps
-
-
-## Hello World
-
-Create an Express.js app that runs on localhost:3000, and outputs "Hello World!" when somebody goes to root '/home'.
-
-`process.argv[2]` will be provided by expressworks to you, this is the port number.
-
-## Pug
-
-Create an Express.js app with a home page (/home) rendered by pug template engine, that shows current date (toDateString).
-
-
-## Good Old Form
-
-Write a route ('/form') that processes HTML form input (`<form><input name="str"/></form>`) and prints backwards the str value.
-
-## Static
-
-Apply static middleware to server index.html file without any routes. The index.html file is provided and usable via `process.argv[3]` value of the path to it. However, you can use your own file with this content:
-
-```html
-  <html>
-    <head>
-      <link rel="stylesheet" type="text/css" href="/main.css"/>
-    </head>
-    <body>
-      <p>I am red!</p>
-    </body>
-  </html>
+```bash
+yarn install
+yarn dev
 ```
 
-## Stylish CSS
+{% /tabs %}
 
-Style your HTML from previous example with some Stylus middleware. The path to main.styl file is provided in `process.argv[3]` or you can create your own file/folder from these:
+## A typical request
 
-```css
-  p
-    color red
+The request moves through a short sequence of responsibilities. Each stage
+should either pass a useful value forward or stop with an explicit error.
+
+{% diagram %}
+
+```text
+HTTP request
+    |
+    v
+Request ID -> JSON parser -> Authentication -> Route validation
+                                              |
+                                              v
+                                      Application service
+                                              |
+                                              v
+                                      Data repository
+                                              |
+                         +--------------------+--------------------+
+                         |                                         |
+                         v                                         v
+                    JSON response                         Error middleware
 ```
 
-The index.html file:
+{% /diagram %}
 
-```html
-  <html>
-    <head>
-      <title>expressworks</title>
-      <link rel="stylesheet" type="text/css" href="/main.css"/>
-    </head>
-    <body>
-      <p>I am red!</p>
-    </body>
-  </html>
+### Suggested project layout
+
+```text
+src/
+  app.js                 # Build the Express application
+  server.js              # Start listening on the configured port
+  routes/
+    health.routes.js     # Liveness and readiness endpoints
+    tasks.routes.js      # Task HTTP endpoints
+  middleware/
+    request-id.js        # Attach a request identifier
+    validate.js          # Run request validation
+    errors.js            # Convert thrown errors to HTTP responses
+  services/
+    tasks.service.js     # Application rules for tasks
+  repositories/
+    tasks.repository.js  # Persistence boundary
+  errors/
+    app-error.js         # Errors with intentional HTTP status codes
+test/
+  health.test.js
+  tasks.test.js
 ```
 
-## Param Pam Pam
+Keep the HTTP app separate from the process entry point. That makes the app
+easy to import in tests without opening a network port.
 
-Create an Express.js server that processes PUT `/message/:id` requests, e.g., PUT `/message/526aa677a8ceb64569c9d4fb`.
+## Create the application
 
-As the response of this request return id SHA1 hashed with a date:
+The app factory wires middleware and routes together. `server.js` is the only
+place that calls `listen`.
 
-```javascript
-  require('crypto')
-    .createHash('sha1')
-    .update(new Date().toDateString().toString() + id)
-    .digest('hex')
+{% code-group %}
+
+### `src/app.js`
+
+```js
+import express from "express";
+import { healthRouter } from "./routes/health.routes.js";
+import { tasksRouter } from "./routes/tasks.routes.js";
+import { requestId } from "./middleware/request-id.js";
+import { errorHandler } from "./middleware/errors.js";
+
+export function createApp() {
+  const app = express();
+
+  app.disable("x-powered-by");
+  app.use(requestId);
+  app.use(express.json({ limit: "100kb" }));
+
+  app.use("/health", healthRouter);
+  app.use("/api/v1/tasks", tasksRouter);
+
+  app.use((_req, res) => {
+    res.status(404).json({
+      error: {
+        code: "ROUTE_NOT_FOUND",
+        message: "The requested route does not exist.",
+      },
+    });
+  });
+
+  app.use(errorHandler);
+  return app;
+}
 ```
 
-## What's in Query
+### `src/server.js`
 
-Write a route that extracts data from query string in the GET `/search` URL route, e.g., `?results=recent&include_tabs=true`, and then transforms outputs it back to the user in JSON format.
+```js
+import { createApp } from "./app.js";
+import { loadConfig } from "./config.js";
 
-## JSON Me
+const config = loadConfig();
+const app = createApp();
 
-Write a server that reads a file (file name is passed in `process.argv[3]`), parses it to JSON and outputs the content to the user with `res.json(object)`.
+app.listen(config.port, () => {
+  console.log(`ExpressWorks listening on port ${config.port}`);
+});
+```
+
+{% /code-group %}
+
+{% callout type="info" title="Middleware order matters" %}
+Register parsers and request context before routes. Register the not-found
+handler after routes, and the error handler last so it can observe errors from
+the whole stack.
+{% /callout %}
+
+## Configuration
+
+Read environment variables once, validate them at startup, and pass the
+resulting configuration to the parts of the app that need it.
+
+| Variable | Required | Example | Purpose |
+| --- | --- | --- | --- |
+| `NODE_ENV` | No | `development` | Controls development-only behavior |
+| `PORT` | No | `3000` | HTTP port; defaults to `3000` |
+| `LOG_LEVEL` | No | `info` | Minimum level written by the logger |
+| `DATABASE_URL` | For persistence | `mongodb://localhost:27017/expressworks` | Database connection |
+| `CORS_ORIGIN` | For browser clients | `https://app.example.com` | Allowed web client origin |
+
+Do not use a production database URL in a local `.env` file. Keep separate
+values for local development, tests, preview environments, and production.
+
+## Example feature: tasks
+
+The sample API models a task with a stable identifier and a small set of fields:
+
+```json
+{
+  "id": "tsk_01J8T3M5",
+  "title": "Write the release notes",
+  "completed": false,
+  "createdAt": "2026-02-12T10:30:00.000Z"
+}
+```
+
+### Routes
+
+{% api-reference %}
+
+| Method | Path | Purpose | Success |
+| --- | --- | --- | --- |
+| `GET` | `/health` | Check whether the process is responding | `200 OK` |
+| `GET` | `/api/v1/tasks` | List tasks | `200 OK` |
+| `POST` | `/api/v1/tasks` | Create a task | `201 Created` |
+| `GET` | `/api/v1/tasks/:taskId` | Read one task | `200 OK` |
+| `PATCH` | `/api/v1/tasks/:taskId` | Update task fields | `200 OK` |
+| `DELETE` | `/api/v1/tasks/:taskId` | Remove a task | `204 No Content` |
+
+{% /api-reference %}
+
+### Create a task
+
+```http
+POST /api/v1/tasks HTTP/1.1
+Content-Type: application/json
+```
+
+```json
+{
+  "title": "Review the API proposal"
+}
+```
+
+Successful creation returns the new task and a `Location` header pointing to
+its resource:
+
+```http
+HTTP/1.1 201 Created
+Location: /api/v1/tasks/tsk_01J8T3M5
+Content-Type: application/json
+```
+
+```json
+{
+  "data": {
+    "id": "tsk_01J8T3M5",
+    "title": "Review the API proposal",
+    "completed": false,
+    "createdAt": "2026-02-12T10:30:00.000Z"
+  }
+}
+```
+
+### Validate at the boundary
+
+Validate the request before passing it to the service. Reject fields the
+endpoint does not understand, and return enough detail for a caller to fix the
+request without revealing internal implementation details.
+
+{% code-group %}
+
+### Route
+
+```js
+router.post("/", validate(createTaskSchema), async (req, res, next) => {
+  try {
+    const task = await tasksService.create(req.validatedBody);
+    res
+      .location(`/api/v1/tasks/${task.id}`)
+      .status(201)
+      .json({ data: task });
+  } catch (error) {
+    next(error);
+  }
+});
+```
+
+### Request schema
+
+```js
+export const createTaskSchema = {
+  title: {
+    type: "string",
+    required: true,
+    minLength: 1,
+    maxLength: 160,
+  },
+};
+```
+
+{% /code-group %}
+
+{% callout type="danger" title="Never trust client input" %}
+Validation is not a substitute for authorization. Check that the signed-in user
+may access or change the requested resource, even when its identifier is hard
+to guess.
+{% /callout %}
+
+## Error responses
+
+Use one response envelope so clients can handle failures consistently.
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "The request contains invalid fields.",
+    "details": [
+      {
+        "field": "title",
+        "issue": "must be at most 160 characters"
+      }
+    ],
+    "requestId": "req_01J8T4A2"
+  }
+}
+```
+
+| Status | When to use it |
+| --- | --- |
+| `400` | The request is malformed or fails validation |
+| `401` | Authentication is missing or invalid |
+| `403` | The caller is authenticated but not allowed to perform the action |
+| `404` | The route or requested resource does not exist |
+| `409` | The request conflicts with the current resource state |
+| `429` | The caller has exceeded a documented rate limit |
+| `500` | An unexpected server failure occurred |
+
+{% callout type="warning" title="Do not leak internals" %}
+Log the full error on the server with its request ID. Return a safe message and
+a stable error code to the client; do not send stack traces, SQL messages, or
+secret values in production responses.
+{% /callout %}
+
+## Testing
+
+Test the app through HTTP so the tests cover routing, middleware, status codes,
+and response serialization together.
+
+{% tabs %}
+
+### Health check
+
+```js
+import { describe, expect, it } from "vitest";
+import request from "supertest";
+import { createApp } from "../src/app.js";
+
+describe("GET /health", () => {
+  it("reports that the service is alive", async () => {
+    const response = await request(createApp()).get("/health");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: "ok" });
+    expect(response.headers["x-request-id"]).toBeDefined();
+  });
+});
+```
+
+### Invalid task request
+
+```js
+it("rejects a task without a title", async () => {
+  const response = await request(createApp())
+    .post("/api/v1/tasks")
+    .send({});
+
+  expect(response.status).toBe(400);
+  expect(response.body.error.code).toBe("VALIDATION_FAILED");
+});
+```
+
+{% /tabs %}
+
+### Test checklist
+
+- Does every route return the documented status code?
+- Are invalid and unexpected errors distinguishable?
+- Does a missing resource return `404`, not an empty success response?
+- Are authorization rules checked for both reads and writes?
+- Do tests avoid depending on a developer's local database?
+- Are timeouts and external services controlled in the test environment?
+
+## Operational checks
+
+### Health and readiness
+
+Keep liveness and readiness separate when the service has dependencies:
+
+- **Liveness** answers whether the process is alive and able to serve requests.
+- **Readiness** answers whether the service is ready to receive production
+  traffic, including any required dependency checks.
+
+Do not make liveness fail just because a temporary downstream service is
+unavailable; an orchestrator may repeatedly restart a healthy process.
+
+### Logging
+
+Every request should have a request ID. Include it with logs for route start,
+important application decisions, and failures. Avoid logging authorization
+headers, cookies, passwords, or full request bodies by default.
+
+### Security baseline
+
+- Set explicit body-size limits.
+- Allow only the CORS origins the application needs.
+- Use TLS at the public edge.
+- Keep dependencies current and review security advisories.
+- Apply authentication and per-resource authorization where required.
+- Use a rate limit on public or expensive endpoints.
+- Return generic server errors; retain diagnostic detail in protected logs.
+
+{% callout type="success" title="Production readiness is a process" %}
+Before release, verify configuration, database migrations, backups, logs,
+monitoring, and rollback steps in the target environment. A successful local
+request alone is not a production-readiness check.
+{% /callout %}
+
+## Troubleshooting
+
+{% callout type="warning" title="The port is already in use" %}
+Set `PORT` to an available local port, or stop the other process using the
+configured port. Do not silently start on a different port if scripts or
+health checks expect a specific one.
+{% /callout %}
+
+{% callout type="info" title="The browser reports a CORS error" %}
+Confirm the request is reaching the intended API origin, then check the
+configured allow-list. CORS controls which browser origins may read responses;
+it is not authentication and does not protect an API from non-browser clients.
+{% /callout %}
+
+{% callout type="tip" title="A route returns 404 unexpectedly" %}
+Check the mounted router prefix, HTTP method, and route parameter spelling.
+Compare the final URL with the route table rather than changing the not-found
+handler to return success.
+{% /callout %}
+
+## Deployment outline
+
+{% steps %}
+
+1. Run the test suite and a production build in CI.
+2. Configure secrets and environment variables in the deployment platform.
+3. Apply database migrations as a controlled release step.
+4. Start the server with the production command.
+5. Wait for readiness before routing traffic to the new instance.
+6. Monitor error rate, latency, and dependency health after deployment.
+
+{% /steps %}
+
+Keep the application stateless where possible so instances can be restarted or
+scaled safely. Store persistent user data in a database or object store, not in
+the process filesystem.
+
+## Contributing
+
+1. Create a focused branch for the change.
+2. Add or update tests for behavior that changes.
+3. Run linting, tests, and the production build.
+4. Document any API contract or configuration changes.
+5. Open a pull request with a concise summary and verification notes.
+
+Small, reviewable changes are easier to understand and safer to release.
+
+## License
+
+Add the license that applies to your ExpressWorks repository before publishing
+or redistributing this project.
